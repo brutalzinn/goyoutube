@@ -1,0 +1,38 @@
+syntax = "proto3";
+
+package goyoutube.v1;
+
+option go_package = "github.com/brutalzinn/goyoutube/gen/goyoutube/v1;goyoutubev1";
+
+// AudioSource downloads the audio of a YouTube video (with yt-dlp), keeps it in
+// a cache and returns it. The caller plays it.
+service AudioSource {
+  rpc Fetch(FetchRequest) returns (FetchResponse);
+  rpc Health(HealthRequest) returns (HealthResponse);
+}
+
+message FetchRequest {
+  string url = 1;      // any YouTube URL (watch, youtu.be, shorts)
+  string start_at = 2; // optional clip start, e.g. "0:10" or "1:02:03"
+  string end_at = 3;   // optional clip end
+}
+
+message FetchResponse {
+  bytes audio = 1;      // audio file bytes
+  string format = 2;    // file extension, "mp3"
+  string video_id = 3;
+  bool cached = 4;
+  int64 latency_ms = 5;
+}
+
+message HealthRequest {}
+
+message HealthResponse {
+  enum State {
+    STATE_UNSPECIFIED = 0;
+    STATE_READY = 1;
+    STATE_ERROR = 2;
+  }
+  State state = 1;
+  string message = 2; // yt-dlp version, or what is missing
+}
